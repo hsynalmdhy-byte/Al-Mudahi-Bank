@@ -1,103 +1,19 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مصرف آل مضحي | الخدمات المصرفية الرقمية</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<link rel="stylesheet" href="https://cloudflare.com">
-<style>
-:root {
-  --primary: #0f2942; --secondary: #1e4d7b; --accent: #d4af37;
-  --bg: #f0f4f8; --card-bg: #ffffff; --text: #1e293b;
-  --muted: #64748b; --success: #10b981; --danger: #ef4444; --border: #e2e8f0;
-}
-[data-theme="dark"] {
-  --primary: #1e3a8a; --secondary: #3b82f6; --bg: #0f172a;
-  --card-bg: #1e293b; --text: #f8fafc; --muted: #94a3b8; --border: #334155;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
-body { background: var(--bg); color: var(--text); transition: 0.3s; padding-bottom: 40px; }
-header {
-  background: var(--card-bg); padding: 15px 5%; display: flex;
-  justify-content: space-between; align-items: center;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;
-}
-.logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; color: var(--primary); }
-[data-theme="dark"] .logo { color: #60a5fa; }
-.logo i { color: var(--accent); font-size: 1.6rem; }
-.theme-btn {
-  background: var(--bg); border: 1px solid var(--border); color: var(--text);
-  width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.1rem;
-}
-.container {
-  max-width: 1000px; margin: 25px auto; padding: 0 15px;
-  display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px;
-}
-@media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
-.bank-card {
-  background: linear-gradient(135deg, #0f2942 0%, #1e4d7b 60%, #0a192f 100%);
-  color: white; border-radius: 20px; padding: 25px; position: relative;
-  overflow: hidden; box-shadow: 0 15px 30px rgba(15, 41, 66, 0.25);
-  display: flex; flex-direction: column; justify-content: space-between; min-height: 220px;
-}
-.card-top, .card-bottom { display: flex; justify-content: space-between; align-items: center; }
-.card-chip { width: 45px; height: 32px; background: linear-gradient(135deg, #e5c158, #b8860b); border-radius: 6px; }
-.balance-section { margin: 20px 0; }
-.balance-amount { font-size: 2rem; font-weight: 800; margin-top: 5px; }
-.panel {
-  background: var(--card-bg); border-radius: 18px; padding: 22px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 20px;
-}
-.panel-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 18px; color: var(--primary); }
-[data-theme="dark"] .panel-title { color: #60a5fa; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; background: var(--bg); padding: 5px; border-radius: 12px; }
-.tab-btn { padding: 10px; border: none; background: transparent; color: var(--muted); font-weight: 700; border-radius: 8px; cursor: pointer; }
-.tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-[data-theme="dark"] .tab-btn.active { color: #60a5fa; }
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-.form-group { margin-bottom: 15px; }
-label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
-input { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 1rem; outline: none; }
-.btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.btn-success { background: var(--success); }
-.btn-danger { background: var(--danger); }
-.btn-primary { background: var(--primary); }
-.bills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.bill-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px 10px; text-align: center; cursor: pointer; }
-.bill-item:hover { border-color: var(--accent); }
-.bill-item i { font-size: 1.5rem; color: var(--secondary); margin-bottom: 8px; display: block; }
-.bill-item span { display: block; font-size: 0.85rem; font-weight: 700; }
-.bill-item small { color: var(--muted); font-size: 0.75rem; }
-.history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-.clear-btn { background: none; border: none; color: var(--danger); font-size: 0.85rem; cursor: pointer; font-weight: 600; }
-.transaction-list { list-style: none; max-height: 400px; overflow-y: auto; }
-.transaction-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.tx-info { display: flex; align-items: center; gap: 12px; }
-.tx-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-.tx-in .tx-icon { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-.tx-out .tx-icon { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-.tx-title { font-weight: 700; font-size: 0.95rem; }
-.tx-date { font-size: 0.78rem; color: var(--muted); }
-.tx-amount { font-weight: 800; }
-.tx-in .tx-amount { color: var(--success); }
-.tx-out .tx-amount { color: var(--danger); }
-#toast {
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-  background: #1e293b; color: white; padding: 12px 24px; border-radius: 30px;
-  font-size: 0.9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000;
-}
-#toast.show { opacity: 1; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مصرف آل مضحي | الخدمات المصرفية الرقمية</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header>
   <div class="logo"><i class="fa-solid fa-building-columns"></i><span>مصرف آل مضحي</span></div>
-  <div style="display:flex; align-items:center; gap:15px;">
-    <span style="font-size:0.9rem; color:var(--muted);">أهلاً بك، عميلنا المميز</span>
+  <div class="header-actions">
+    <span class="welcome-text">أهلاً بك، عميلنا المميز</span>
     <button class="theme-btn" onclick="toggleTheme()"><i id="theme-icon" class="fa-solid fa-moon"></i></button>
   </div>
 </header>
@@ -107,21 +23,21 @@ input { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-ra
     <div class="bank-card">
       <div class="card-top">
         <div class="card-chip"></div>
-        <span style="font-weight:800; letter-spacing:1px; color:var(--accent);">AL-MUDAHI PLATINUM</span>
+        <span class="card-tier">AL-MUDAHI PLATINUM</span>
       </div>
       <div class="balance-section">
-        <div style="font-size:0.9rem; opacity:0.85; display:flex; align-items:center; gap:8px;">
+        <div class="balance-label">
           <span>الرصيد المتاح</span>
-          <i id="eye-icon" class="fa-solid fa-eye" style="cursor:pointer;" onclick="togglePrivacy()"></i>
+          <i id="eye-icon" class="fa-solid fa-eye" onclick="togglePrivacy()"></i>
         </div>
         <div class="balance-amount" id="balance-display">1,000.00 ريال</div>
       </div>
       <div class="card-bottom">
         <div>
-          <div style="font-size:0.75rem; opacity:0.7;">رقم الحساب / الآيبان</div>
-          <div style="font-family:monospace; font-size:0.95rem;">SA44 8000 •••• •••• 9421</div>
+          <div class="iban-label">رقم الحساب / الآيبان</div>
+          <div class="iban-num">SA44 8000 •••• •••• 9421</div>
         </div>
-        <div style="font-weight:800; font-size:1.1rem;">مدى | VISA</div>
+        <div class="card-network">مدى | VISA</div>
       </div>
     </div>
 
@@ -160,7 +76,7 @@ input { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-ra
       </div>
 
       <div id="tab-bills" class="tab-content">
-        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">اختر الفاتورة للسداد الفوري من رصيدك:</p>
+        <p class="bills-hint">اختر الفاتورة للسداد الفوري من رصيدك:</p>
         <div class="bills-grid">
           <div class="bill-item" onclick="payBill('الشركة السعودية للكهرباء', 185)">
             <i class="fa-solid fa-bolt"></i><span>الكهرباء</span><small>185 ريال</small>
@@ -178,6 +94,14 @@ input { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-ra
 
   <div class="panel">
     <div class="history-header">
-      <div class="panel-title" style="margin:0;"><i class="fa-solid fa-clock-rotate-left"></i> كشف الحساب وسجل العمليات</div>
+      <div class="panel-title"><i class="fa-solid fa-clock-rotate-left"></i> كشف الحساب وسجل العمليات</div>
       <button class="clear-btn" onclick="resetAccount()">إعادة ضبط</button>
     </div>
+    <ul class="transaction-list" id="transaction-list"></ul>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
