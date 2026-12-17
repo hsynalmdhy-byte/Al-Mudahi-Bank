@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مصرف آل مضحي | الخدمات المصرفية</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; background-color: #f0f4f8; text-align: center; padding: 40px; }
+        .bank-card { background: #ffffff; max-width: 450px; margin: auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-top: 6px solid #1e3a8a; }
+        h1 { color: #1e3a8a; margin-bottom: 5px; }
+        .balance-box { background: #e0f2fe; padding: 20px; border-radius: 8px; margin: 20px 0; font-size: 24px; font-weight: bold; color: #0369a1; }
+        input { width: 85%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 16px; text-align: center; }
+        button { padding: 12px 24px; margin: 5px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; color: white; font-weight: bold; }
+        .btn-deposit { background-color: #16a34a; }
+        .btn-withdraw { background-color: #dc2626; }
+        .log { margin-top: 20px; text-align: right; font-size: 14px; color: #475569; max-height: 150px; overflow-y: auto; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="bank-card">
+    <h1>🏦 مصرف آل مضحي</h1>
+    <p>أهلاً بك في البوابة الرقمية للخدمات المصرفية</p>
+    
+    <div class="balance-box">
+        الرصيد الحالي: <span id="balance">1000</span> ريال
+    </div>
+
+    <input type="number" id="amount" placeholder="أدخل المبلغ بالريال السعودي" min="1">
+    <br>
+    <button class="btn-deposit" onclick="deposit()">إيداع (+)</button>
+    <button class="btn-withdraw" onclick="withdraw()">سحب (-)</button>
+
+    <div class="log" id="history">
+        <strong>سجل العمليات:</strong>
+    </div>
+</div>
+
+<script>
+    let balance = 1000;
+
+    function updateUI(message) {
+        document.getElementById('balance').innerText = balance;
+        const historyDiv = document.getElementById('history');
+        historyDiv.innerHTML += `<p>• ${message}</p>`;
+        document.getElementById('amount').value = '';
+    }
+
+    function deposit() {
+        let amt = Number(document.getElementById('amount').value);
+        if (amt > 0) {
+            balance += amt;
+            updateUI(`تم إيداع ${amt} ريال بنجاح.`);
+        } else {
+            alert("الرجاء إدخال مبلغ صحيح.");
+        }
+    }
+
+    function withdraw() {
+        let amt = Number(document.getElementById('amount').value);
+        if (amt > 0 && amt <= balance) {
+            balance -= amt;
+            updateUI(`تم سحب ${amt} ريال بنجاح.`);
+        } else if (amt > balance) {
+            alert("عذراً، الرصيد غير كافٍ!");
+        } else {
+            alert("الرجاء إدخال مبلغ صحيح.");
+        }
+    }
+</script>
+
+</body>
+</html>
