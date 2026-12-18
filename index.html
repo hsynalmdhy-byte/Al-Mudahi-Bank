@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مصرف آل مضحي | Al-Mudahi Bank</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <title>مصرف آل مضحي | الخدمات المصرفية</title>
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
     <div id="auth-screen" class="auth-overlay">
         <div class="auth-box">
             <h2 id="auth-title">🏦 مصرف آل مضحي</h2>
-            <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:15px;">الخدمات المصرفية الرقمية</p>
-            <input type="text" id="reg-name" class="inp" placeholder="الاسم الكامل" style="display:none;">
+            <p style="color:#64748b;font-size:0.9rem;margin-bottom:16px;">تجربة مصرفية رقمية متكاملة</p>
+            <input type="text" id="reg-name" class="inp" placeholder="الاسم الكامل (كما يظهر على البطاقة)" style="display:none;">
             <input type="text" id="auth-user" class="inp" placeholder="اسم المستخدم أو رقم الهوية">
             <input type="password" id="auth-pass" class="inp" placeholder="كلمة المرور">
             <button type="button" class="btn" id="auth-btn" onclick="handleAuth()">تسجيل الدخول</button>
-            <p onclick="toggleAuth()" id="auth-toggle" style="color:#38bdf8;margin-top:14px;cursor:pointer;font-size:0.9rem;">عميل جديد؟ افتح حسابك الآن</p>
-            <p id="auth-err" style="color:#ef4444;font-size:0.85rem;margin-top:8px;"></p>
+            <p onclick="toggleAuth()" id="auth-toggle" style="color:#221bff;margin-top:16px;cursor:pointer;font-size:0.9rem;font-weight:bold;">عميل جديد؟ افتح حسابك الآن</p>
+            <p id="auth-err" style="color:#dc2626;font-size:0.85rem;margin-top:8px;"></p>
         </div>
     </div>
 
@@ -24,13 +24,13 @@
         <header>
             <div class="logo">🏦 مصرف آل مضحي</div>
             <div style="display:flex;align-items:center;gap:12px;">
-                <span id="user-greeting" style="font-weight:bold;"></span>
-                <button type="button" class="logout" onclick="logout()">خروج</button>
+                <span id="user-greeting" style="font-weight:bold;color:#0f172a;"></span>
+                <button type="button" class="logout" onclick="logout()">تسجيل خروج</button>
             </div>
         </header>
 
         <div class="account-card">
-            <div style="color:#94a3b8;font-size:0.9rem;">الحساب الجاري الرئيسي (SAR)</div>
+            <div style="opacity:0.85;font-size:0.9rem;">الحساب الجاري الرئيسي</div>
             <div class="balance" id="acc-balance">0.00 SAR</div>
             <div class="iban-box">
                 <span id="acc-iban" dir="ltr">SA00 0000 0000 0000 0000 0000</span>
@@ -40,9 +40,9 @@
 
         <div class="grid">
             <div class="panel">
-                <h3 style="margin-bottom:12px;color:#38bdf8;">💸 العمليات والتحويل</h3>
-                <input type="number" id="tx-amount" class="inp" placeholder="المبلغ بالريال السعودي">
-                <input type="text" id="tx-note" class="inp" placeholder="البيان أو رقم آيبان المستفيد">
+                <h3 style="margin-bottom:12px;color:#0f172a;">💸 التحويل والعمليات</h3>
+                <input type="number" id="tx-amount" class="inp" placeholder="المبلغ (SAR)">
+                <input type="text" id="tx-note" class="inp" placeholder="اسم المستفيد أو البيان">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                     <button type="button" class="btn" style="background:#10b981;" onclick="processTx('in')">➕ إيداع</button>
                     <button type="button" class="btn" style="background:#ef4444;" onclick="processTx('out')">↗️ تحويل / سحب</button>
@@ -50,26 +50,27 @@
             </div>
 
             <div class="panel">
-                <h3 style="margin-bottom:12px;color:#38bdf8;">💳 إصدار بطاقة جديدة</h3>
+                <h3 style="margin-bottom:12px;color:#0f172a;">💳 إصدار بطاقة جديدة</h3>
                 <select id="card-type">
                     <option value="mada">بطاقة مدى الكلاسيكية (mada)</option>
                     <option value="sig">بطاقة فيزا سيجنتشر (Signature)</option>
-                    <option value="inf">بطاقة إنفينيت البلاتينية (Infinite)</option>
+                    <option value="inf">بطاقة إنفينيت الملكية (Infinite)</option>
+                    <option value="fursan">بطاقة الفرسان الائتمانية (AlFursan)</option>
                     <option value="dig">البطاقة الرقمية للتسوق (Digital)</option>
                 </select>
-                <button type="button" class="btn" onclick="issueCard()">إصدار البطاقة فوراً</button>
+                <button type="button" class="btn" onclick="issueCard()">✨ إصدار البطاقة فوراً</button>
             </div>
         </div>
 
-        <h3 style="margin-bottom:14px;color:#38bdf8;">💳 بطاقاتي المصرفية</h3>
+        <h3 style="margin-bottom:14px;color:#0f172a;">💳 بطاقاتي المصرفية</h3>
         <div class="grid" id="cards-grid"></div>
 
         <div class="panel">
-            <h3 style="margin-bottom:12px;color:#38bdf8;">📜 كشف الحساب والعمليات</h3>
+            <h3 style="margin-bottom:12px;color:#0f172a;">📜 آخر العمليات</h3>
             <div id="tx-list"></div>
         </div>
     </div>
 
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>
