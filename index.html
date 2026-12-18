@@ -1,169 +1,75 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مصرف آل مضحي | Al-Mudahi Bank</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصرف آل مضحي | Al-Mudahi Bank</title>
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body onload="var s=document.createElement('script');s.src='script.js';document.body.appendChild(s);">
-
-<header class="rajhi-header">
-  <div class="header-top">
-    <div class="user-profile">
-      <div class="avatar">م</div>
-      <div>
-        <div class="greeting">مساء الخير،</div>
-        <div class="username">حسين آل مضحي</div>
-      </div>
-    </div>
-    <div class="brand-logo">مصرف آل مضحي 🏛️</div>
-    <button class="icon-btn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
-  </div>
-
-  <!-- قسم البطاقات المتعددة القابلة للتمرير -->
-  <div class="cards-carousel">
-    <div class="b-card card-blue">
-      <div class="c-row">
-        <span class="c-type">الحساب الجاري • مدى</span>
-        <span class="c-badge">الأساسية</span>
-      </div>
-      <div class="c-balance-box">
-        <small>الرصيد المتاح <span onclick="togglePrivacy()" style="cursor:pointer">👁️</span></small>
-        <div class="c-amount" id="balance-display">1,000.00 SAR</div>
-      </div>
-      <div class="c-row">
-        <span class="c-num">SA44 8000 •••• 9421</span>
-        <span class="c-logo">mada | VISA</span>
-      </div>
+<body>
+    <div id="auth-screen" class="auth-overlay">
+        <div class="auth-box">
+            <h2 id="auth-title">🏦 مصرف آل مضحي</h2>
+            <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:15px;">الخدمات المصرفية الرقمية</p>
+            <input type="text" id="reg-name" class="inp" placeholder="الاسم الكامل" style="display:none;">
+            <input type="text" id="auth-user" class="inp" placeholder="اسم المستخدم أو رقم الهوية">
+            <input type="password" id="auth-pass" class="inp" placeholder="كلمة المرور">
+            <button type="button" class="btn" id="auth-btn" onclick="handleAuth()">تسجيل الدخول</button>
+            <p onclick="toggleAuth()" id="auth-toggle" style="color:#38bdf8;margin-top:14px;cursor:pointer;font-size:0.9rem;">عميل جديد؟ افتح حسابك الآن</p>
+            <p id="auth-err" style="color:#ef4444;font-size:0.85rem;margin-top:8px;"></p>
+        </div>
     </div>
 
-    <div class="b-card card-gold">
-      <div class="c-row">
-        <span class="c-type">فيزا إنفينيت الائتمانية</span>
-        <span class="c-badge">بلاتينيوم</span>
-      </div>
-      <div class="c-balance-box">
-        <small>الحد الائتماني المتاح</small>
-        <div class="c-amount">25,000.00 SAR</div>
-      </div>
-      <div class="c-row">
-        <span class="c-num">4532 •••• •••• 8810</span>
-        <span class="c-logo">VISA Infinite</span>
-      </div>
+    <div id="main-app" class="container" style="display:none;">
+        <header>
+            <div class="logo">🏦 مصرف آل مضحي</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span id="user-greeting" style="font-weight:bold;"></span>
+                <button type="button" class="logout" onclick="logout()">خروج</button>
+            </div>
+        </header>
+
+        <div class="account-card">
+            <div style="color:#94a3b8;font-size:0.9rem;">الحساب الجاري الرئيسي (SAR)</div>
+            <div class="balance" id="acc-balance">0.00 SAR</div>
+            <div class="iban-box">
+                <span id="acc-iban" dir="ltr">SA00 0000 0000 0000 0000 0000</span>
+                <button type="button" class="copy-btn" onclick="copyIban()">نسخ الآيبان</button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h3 style="margin-bottom:12px;color:#38bdf8;">💸 العمليات والتحويل</h3>
+                <input type="number" id="tx-amount" class="inp" placeholder="المبلغ بالريال السعودي">
+                <input type="text" id="tx-note" class="inp" placeholder="البيان أو رقم آيبان المستفيد">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <button type="button" class="btn" style="background:#10b981;" onclick="processTx('in')">➕ إيداع</button>
+                    <button type="button" class="btn" style="background:#ef4444;" onclick="processTx('out')">↗️ تحويل / سحب</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 style="margin-bottom:12px;color:#38bdf8;">💳 إصدار بطاقة جديدة</h3>
+                <select id="card-type">
+                    <option value="mada">بطاقة مدى الكلاسيكية (mada)</option>
+                    <option value="sig">بطاقة فيزا سيجنتشر (Signature)</option>
+                    <option value="inf">بطاقة إنفينيت البلاتينية (Infinite)</option>
+                    <option value="dig">البطاقة الرقمية للتسوق (Digital)</option>
+                </select>
+                <button type="button" class="btn" onclick="issueCard()">إصدار البطاقة فوراً</button>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom:14px;color:#38bdf8;">💳 بطاقاتي المصرفية</h3>
+        <div class="grid" id="cards-grid"></div>
+
+        <div class="panel">
+            <h3 style="margin-bottom:12px;color:#38bdf8;">📜 كشف الحساب والعمليات</h3>
+            <div id="tx-list"></div>
+        </div>
     </div>
 
-    <div class="b-card card-dark">
-      <div class="c-row">
-        <span class="c-type">بطاقة التسوق الرقمية</span>
-        <span class="c-badge">مسبقة الدفع</span>
-      </div>
-      <div class="c-balance-box">
-        <small>رصيد البطاقة</small>
-        <div class="c-amount" id="digital-balance">250.00 SAR</div>
-      </div>
-      <div class="c-row">
-        <span class="c-num">5290 •••• •••• 1104</span>
-        <span class="c-logo">Mastercard</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<main class="main-container">
-  <!-- أزرار الخدمات السريعة مثل تطبيق الراجحي -->
-  <div class="quick-actions">
-    <button class="q-btn active" onclick="openSection('sec-transfer', this)">
-      <div class="q-icon">💸</div>
-      <span>تحويل</span>
-    </button>
-    <button class="q-btn" onclick="openSection('sec-bills', this)">
-      <div class="q-icon">🧾</div>
-      <span>سداد</span>
-    </button>
-    <button class="q-btn" onclick="openSection('sec-deposit', this)">
-      <div class="q-icon">💰</div>
-      <span>إيداع / سحب</span>
-    </button>
-    <button class="q-btn" onclick="openSection('sec-cards', this)">
-      <div class="q-icon">💳</div>
-      <span>بطاقاتي</span>
-    </button>
-  </div>
-
-  <!-- قسم التحويل -->
-  <section id="sec-transfer" class="action-panel active">
-    <h3>التحويل السريع والمحلي</h3>
-    <div class="input-group">
-      <label>اسم المستفيد</label>
-      <input type="text" id="beneficiary-name" placeholder="أدخل اسم المستفيد الثلاثي">
-    </div>
-    <div class="input-group">
-      <label>رقم الآيبان (IBAN) أو رقم الجوال</label>
-      <input type="text" id="beneficiary-iban" placeholder="SA00 0000 0000 0000">
-    </div>
-    <div class="input-group">
-      <label>المبلغ (ريال سعودي)</label>
-      <input type="number" id="transfer-amount" placeholder="0.00">
-    </div>
-    <button class="submit-btn" onclick="handleTransfer()">إتمام التحويل الآن</button>
-  </section>
-
-  <!-- قسم سداد الفواتير -->
-  <section id="sec-bills" class="action-panel">
-    <h3>سداد الفواتير والخدمات الحكومية</h3>
-    <div class="bills-list">
-      <div class="bill-card" onclick="payBill('الشركة السعودية للكهرباء', 185)">
-        <div>⚡ <strong>الكهرباء</strong><br><small>رقم الفاتورة: 30091822</small></div>
-        <div class="bill-price">185.00 SAR</div>
-      </div>
-      <div class="bill-card" onclick="payBill('STC الاتصالات السعودية', 230)">
-        <div>📡 <strong>STC ألياف بصرية</strong><br><small>رقم الحساب: 9928172</small></div>
-        <div class="bill-price">230.00 SAR</div>
-      </div>
-      <div class="bill-card" onclick="payBill('شركة المياه الوطنية', 65)">
-        <div>💧 <strong>المياه الوطنية</strong><br><small>رقم الحساب: 4410293</small></div>
-        <div class="bill-price">65.00 SAR</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- قسم الإيداع والسحب -->
-  <section id="sec-deposit" class="action-panel">
-    <h3>الإيداع والسحب النقدي الفوري</h3>
-    <div class="input-group">
-      <label>أدخل المبلغ بالريال السعودي</label>
-      <input type="number" id="amount-input" placeholder="مثال: 500">
-    </div>
-    <div class="dual-btns">
-      <button class="submit-btn btn-green" onclick="handleTransaction('deposit')">+ إيداع في الحساب</button>
-      <button class="submit-btn btn-red" onclick="handleTransaction('withdraw')">- سحب من الحساب</button>
-    </div>
-  </section>
-
-  <!-- قسم إدارة البطاقات -->
-  <section id="sec-cards" class="action-panel">
-    <h3>إدارة البطاقات المصرفية</h3>
-    <div class="bill-card" onclick="topUpDigital()">
-      <div>💳 <strong>شحن البطاقة الرقمية</strong><br><small>تحويل 100 ريال من الحساب الجاري للبطاقة الرقمية</small></div>
-      <div class="bill-price">+100 SAR</div>
-    </div>
-    <div class="bill-card" onclick="showToast('تم تجميد البطاقة مؤقتاً لحمايتك 🔒')">
-      <div>❄️ <strong>تجميد البطاقة مؤقتاً</strong><br><small>إيقاف العمليات الشرائية بضغطة زر</small></div>
-      <div class="bill-price">تفعيل</div>
-    </div>
-  </section>
-
-  <!-- سجل العمليات -->
-  <section class="history-box">
-    <div class="history-head">
-      <h3>آخر العمليات</h3>
-      <button class="reset-link" onclick="resetAccount()">إعادة ضبط الرصيد</button>
-    </div>
-    <ul id="transaction-list" class="tx-list"></ul>
-  </section>
-</main>
-
-<div id="toast"></div>
+    <script src="script.js?v=2"></script>
 </body>
 </html>
