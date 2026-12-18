@@ -1,139 +1,25 @@
-@import url('https://googleapis.com');
-
-:root {
-  --rajhi-blue: #223592;
-  --rajhi-light: #3550d6;
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --text: #1a202c;
-  --muted: #718096;
-  --border: #e2e8f0;
-}
-
-[data-theme="dark"] {
-  --bg: #0d1117;
-  --card: #161b22;
-  --text: #f0f6fc;
-  --muted: #8b949e;
-  --border: #30363d;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
-body { background: var(--bg); color: var(--text); padding-bottom: 50px; transition: 0.3s; }
-
-/* الهيدر الأزرق المشابه للراجحي */
-.rajhi-header {
-  background: linear-gradient(160deg, var(--rajhi-blue) 0%, #162366 100%);
-  color: white;
-  padding: 20px 5% 30px;
-  border-bottom-left-radius: 28px;
-  border-bottom-right-radius: 28px;
-  box-shadow: 0 10px 25px rgba(34, 53, 146, 0.25);
-}
-
-.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-.user-profile { display: flex; align-items: center; gap: 12px; }
-.avatar { width: 42px; height: 42px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; }
-.greeting { font-size: 0.8rem; opacity: 0.8; }
-.username { font-weight: 700; font-size: 1rem; }
-.brand-logo { font-weight: 800; font-size: 1.15rem; }
-.icon-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; }
-
-/* شريط البطاقات الأفقية */
-.cards-carousel {
-  display: flex;
-  gap: 15px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  scroll-snap-type: x mandatory;
-}
-.cards-carousel::-webkit-scrollbar { height: 5px; }
-.cards-carousel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
-
-.b-card {
-  min-width: 290px;
-  flex: 1;
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 175px;
-  scroll-snap-align: start;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-}
-.card-blue { background: linear-gradient(135deg, #2b44bd 0%, #18287a 100%); border: 1px solid rgba(255,255,255,0.2); }
-.card-gold { background: linear-gradient(135deg, #b8860b 0%, #704f04 100%); border: 1px solid rgba(255,255,255,0.25); }
-.card-dark { background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%); border: 1px solid rgba(255,255,255,0.15); }
-
-.c-row { display: flex; justify-content: space-between; align-items: center; }
-.c-type { font-size: 0.85rem; opacity: 0.9; font-weight: 600; }
-.c-badge { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; }
-.c-balance-box { margin: 15px 0; }
-.c-balance-box small { font-size: 0.8rem; opacity: 0.85; }
-.c-amount { font-size: 1.7rem; font-weight: 800; margin-top: 3px; direction: ltr; text-align: right; }
-.c-num { font-family: monospace; font-size: 0.9rem; opacity: 0.85; direction: ltr; }
-.c-logo { font-weight: 800; font-size: 0.95rem; }
-
-/* الحاوية الرئيسية */
-.main-container { max-width: 750px; margin: -15px auto 0; padding: 0 15px; }
-
-/* الأزرار الدائرية السريعة */
-.quick-actions {
-  background: var(--card);
-  border-radius: 20px;
-  padding: 15px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-  margin-bottom: 20px;
-}
-.q-btn { background: none; border: none; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 0.85rem; }
-.q-icon { width: 48px; height: 48px; border-radius: 16px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; transition: 0.2s; }
-.q-btn.active .q-icon { background: var(--rajhi-blue); color: white; transform: translateY(-2px); }
-
-/* لوحات العمليات */
-.action-panel, .history-box {
-  background: var(--card);
-  border-radius: 20px;
-  padding: 20px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-  margin-bottom: 20px;
-  border: 1px solid var(--border);
-}
-.action-panel { display: none; }
-.action-panel.active { display: block; }
-.action-panel h3, .history-head h3 { font-size: 1.05rem; margin-bottom: 15px; color: var(--rajhi-blue); }
-[data-theme="dark"] .action-panel h3, [data-theme="dark"] .history-head h3 { color: #63b3ed; }
-
-.input-group { margin-bottom: 14px; }
-.input-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-.input-group input { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; outline: none; }
-.input-group input:focus { border-color: var(--rajhi-blue); }
-
-.submit-btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--rajhi-blue); color: white; font-size: 1rem; font-weight: 700; cursor: pointer; }
-.dual-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.btn-green { background: #10b981; }
-.btn-red { background: #ef4444; }
-
-/* الفواتير */
-.bills-list { display: flex; flex-direction: column; gap: 10px; }
-.bill-card { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: var(--bg); border-radius: 14px; cursor: pointer; border: 1px solid var(--border); }
-.bill-card:hover { border-color: var(--rajhi-blue); }
-.bill-price { font-weight: 800; color: var(--rajhi-blue); direction: ltr; }
-[data-theme="dark"] .bill-price { color: #63b3ed; }
-
-/* السجل */
-.history-head { display: flex; justify-content: space-between; align-items: center; }
-.reset-link { background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-.tx-list { list-style: none; }
-.tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.tx-item:last-child { border-bottom: none; }
-.tx-title { font-weight: 700; font-size: 0.95rem; }
-.tx-date { font-size: 0.75rem; color: var(--muted); }
-.tx-plus { color: #10b981; font-weight: 800; direction: ltr; }
-.tx-minus { color: #ef4444; font-weight: 800; direction: ltr; }
-
-#toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: #1a202c; color: white; padding: 12px 24px; border-radius: 30px; font-size: 0.9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
-#toast.show { opacity: 1; }
+:root { --bg:#0b1120; --card:#131c31; --primary:#221bff; --accent:#38bdf8; --text:#f8fafc; --muted:#94a3b8; --border:rgba(255,255,255,0.08); }
+* { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+body { background:var(--bg); color:var(--text); direction:rtl; min-height:100vh; }
+.auth-overlay { position:fixed; inset:0; background:var(--bg); z-index:999; display:flex; align-items:center; justify-content:center; padding:20px; }
+.auth-box { background:var(--card); border:1px solid var(--border); padding:30px; border-radius:20px; width:100%; max-width:400px; text-align:center; }
+.auth-box h2 { color:var(--accent); margin-bottom:8px; }
+.inp, select { width:100%; background:#080d1a; border:1px solid var(--border); color:#fff; padding:12px; border-radius:10px; margin:8px 0; outline:none; }
+.btn { width:100%; background:linear-gradient(135deg,#221bff,#38bdf8); color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; margin-top:8px; }
+.container { max-width:1100px; margin:0 auto; padding:20px; }
+header { display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+.logo { font-size:1.5rem; font-weight:800; color:var(--accent); }
+.logout { background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid rgba(239,68,68,0.3); padding:6px 14px; border-radius:8px; cursor:pointer; }
+.account-card { background:linear-gradient(135deg,#1e1b4b,#0f172a); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:24px; margin-bottom:24px; }
+.balance { font-size:2.2rem; font-weight:800; margin:10px 0; direction:ltr; text-align:right; }
+.iban-box { background:rgba(0,0,0,0.3); padding:10px 14px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-family:monospace; font-size:0.95rem; margin-top:12px; }
+.copy-btn { background:var(--accent); color:#000; border:none; padding:4px 10px; border-radius:6px; font-weight:bold; cursor:pointer; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-bottom:24px; }
+.panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+.bank-card { border-radius:16px; padding:20px; color:#fff; position:relative; min-height:180px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 10px 25px rgba(0,0,0,0.4); }
+.card-mada { background:linear-gradient(135deg,#1d4ed8,#0284c7); }
+.card-sig { background:linear-gradient(135deg,#334155,#0f172a); border:1px solid #94a3b8; }
+.card-inf { background:linear-gradient(135deg,#18181b,#27272a); border:1px solid #eab308; }
+.card-dig { background:linear-gradient(135deg,#6d28d9,#4c1d95); }
+.card-num { font-family:monospace; font-size:1.2rem; letter-spacing:2px; direction:ltr; text-align:left; margin:15px 0; }
+.tx-item { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
