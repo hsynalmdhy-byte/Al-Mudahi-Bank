@@ -1,124 +1,124 @@
-let balance = parseFloat(localStorage.getItem('almudahi_balance')) || 1000;
-let digitalBal = parseFloat(localStorage.getItem('almudahi_digital')) || 250;
-let transactions = JSON.parse(localStorage.getItem('almudahi_tx')) || [
-  { title: 'رصيد افتتاحي - مصرف آل مضحي', amount: 1000, type: 'in', date: new Date().toLocaleString('ar-SA') }
-];
-let isHidden = false;
+let isReg = false, curUser = null;
 
-function updateUI() {
-  const balEl = document.getElementById('balance-display');
-  const digEl = document.getElementById('digital-balance');
-  if (balEl) balEl.textContent = isHidden ? '•••••• SAR' : balance.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' SAR';
-  if (digEl) digEl.textContent = isHidden ? '•••••• SAR' : digitalBal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' SAR';
+function toggleAuth() {
+    isReg = !isReg;
+    document.getElementById('reg-name').style.display = isReg ? 'block' : 'none';
+    document.getElementById('auth-title').textContent = isReg ? '✨ فتح حساب جديد' : '🏦 مصرف آل مضحي';
+    document.getElementById('auth-btn').textContent = isReg ? 'فتح الحساب والدخول' : 'تسجيل الدخول';
+    document.getElementById('auth-toggle').textContent = isReg ? 'لديك حساب؟ سجّل الدخول' : 'عميل جديد؟ افتح حسابك الآن';
+    document.getElementById('auth-err').textContent = '';
+}
 
-  const listEl = document.getElementById('transaction-list');
-  if (listEl) {
-    listEl.innerHTML = '';
-    transactions.forEach(tx => {
-      const li = document.createElement('li');
-      li.className = 'tx-item';
-      const isIn = tx.type === 'in';
-      li.innerHTML = `
-        <div>
-          <div class="tx-title">${tx.title}</div>
-          <div class="tx-date">${tx.date}</div>
-        </div>
-        <div class="${isIn ? 'tx-plus' : 'tx-minus'}">${isIn ? '+' : '-'}${tx.amount.toLocaleString('en-US')} SAR</div>
-      `;
-      listEl.appendChild(li);
+function genIBAN() {
+    let r = 'SA' + Math.floor(10 + Math.random() * 89) + ' 8000 ';
+    for (let i = 0; i < 4; i++) r += Math.floor(1000 + Math.random() * 9000) + ' ';
+    return r.trim();
+}
+
+function genCardNum(prefix) {
+    let n = prefix + Math.floor(100 + Math.random() * 899) + ' ';
+    for (let i = 0; i < 3; i++) n += Math.floor(1000 + Math.random() * 9000) + ' ';
+    return n.trim();
+}
+
+function handleAuth() {
+    const u = document.getElementById('auth-user').value.trim();
+    const p = document.getElementById('auth-pass').value.trim();
+    const n = document.getElementById('reg-name').value.trim();
+    const err = document.getElementById('auth-err');
+    if (!u || !p || (isReg && !n)) { err.textContent = 'الرجاء إكمال جميع الحقول'; return; }
+
+    let db = JSON.parse(localStorage.getItem('mudahi_bank_db') || '{}');
+    if (isReg) {
+        if (db[u]) { err.textContent = 'هذا الحساب مسجل مسبقاً'; return; }
+        db[u] = {
+            name: n, pass: p, balance: 5000, iban: genIBAN(),
+            cards: [{ type: 'mada', title: 'مدى الكلاسيكية', num: genCardNum('4'), exp: '08/29', cvv: '412' }],
+            txs: [{ title: 'هدية ترحيبية لفتح الحساب', amount: 5000, type: 'in', date: new Date().toLocaleDateString('ar-SA') }]
+        };
+        localStorage.setItem('mudahi_bank_db', JSON.stringify(db));
+        loginUser(u);
+    } else {
+        if (db[u] && db[u].pass === p) loginUser(u);
+        else err.textContent = 'بيانات الدخول غير صحيحة';
+    }
+}
+
+function loginUser(u) {
+    curUser = u;
+    localStorage.setItem('mudahi_session', u);
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'block';
+    renderBank();
+}
+
+function logout() { localStorage.removeItem('mudahi_session'); location.reload(); }
+
+function copyIban() {
+    navigator.clipboard.writeText(document.getElementById('acc-iban').textContent);
+    alert('✅ تم نسخ رقم الآيبان بنجاح');
+}
+
+function processTx(type) {
+    const amt = parseFloat(document.getElementById('tx-amount').value);
+    const note = document.getElementById('tx-note').value.trim() || (type === 'in' ? 'إيداع نقدي' : 'حوالة صادرة');
+    if (!amt || amt <= 0) return alert('أدخل مبلغاً صحيحاً');
+    let db = JSON.parse(localStorage.getItem('mudahi_bank_db'));
+    let acc = db[curUser];
+    if (type === 'out' && amt > acc.balance) return alert('الرصيد غير كافٍ لإتمام العملية');
+    acc.balance = type === 'in' ? +(acc.balance + amt).toFixed(2) : +(acc.balance - amt).toFixed(2);
+    acc.txs.unshift({ title: note, amount: amt, type: type, date: new Date().toLocaleDateString('ar-SA') });
+    localStorage.setItem('mudahi_bank_db', JSON.stringify(db));
+    document.getElementById('tx-amount').value = '';
+    document.getElementById('tx-note').value = '';
+    renderBank();
+}
+
+function issueCard() {
+    const t = document.getElementById('card-type').value;
+    const map = {
+        mada: { title: 'مدى الكلاسيكية', pre: '4' },
+        sig: { title: 'فيزا سيجنتشر', pre: '4' },
+        inf: { title: 'فيزا إنفينيت', pre: '4' },
+        dig: { title: 'البطاقة الرقمية', pre: '5' }
+    };
+    let db = JSON.parse(localStorage.getItem('mudahi_bank_db'));
+    db[curUser].cards.push({
+        type: t, title: map[t].title, num: genCardNum(map[t].pre),
+        exp: '12/30', cvv: Math.floor(100 + Math.random() * 899)
     });
-  }
-  localStorage.setItem('almudahi_balance', balance);
-  localStorage.setItem('almudahi_digital', digitalBal);
-  localStorage.setItem('almudahi_tx', JSON.stringify(transactions));
+    localStorage.setItem('mudahi_bank_db', JSON.stringify(db));
+    renderBank();
 }
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  if (!t) return;
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
+function renderBank() {
+    let db = JSON.parse(localStorage.getItem('mudahi_bank_db'));
+    let acc = db[curUser];
+    document.getElementById('user-greeting').textContent = 'أهلاً، ' + acc.name;
+    document.getElementById('acc-balance').textContent = acc.balance.toLocaleString() + ' SAR';
+    document.getElementById('acc-iban').textContent = acc.iban;
+
+    document.getElementById('cards-grid').innerHTML = acc.cards.map(c => `
+        <div class="bank-card card-${c.type}">
+            <div style="display:flex;justify-content:space-between;font-weight:bold;">
+                <span>مصرف آل مضحي</span><span>${c.title}</span>
+            </div>
+            <div class="card-num">${c.num}</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                <span>${acc.name}</span><span>EXP: ${c.exp} | CVV: ${c.cvv}</span>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('tx-list').innerHTML = acc.txs.map(t => `
+        <div class="tx-item">
+            <div><strong>${t.title}</strong><br><small style="color:#94a3b8">${t.date}</small></div>
+            <div style="color:${t.type==='in'?'#10b981':'#ef4444'};font-weight:bold;direction:ltr;">
+                ${t.type==='in'?'+':'-'}${t.amount.toLocaleString()} SAR
+            </div>
+        </div>
+    `).join('');
 }
 
-function openSection(secId, btn) {
-  document.querySelectorAll('.action-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(secId).classList.add('active');
-  btn.classList.add('active');
-}
-
-function handleTransaction(type) {
-  const input = document.getElementById('amount-input');
-  const amount = parseFloat(input.value);
-  if (!amount || amount <= 0) return showToast('الرجاء إدخال مبلغ صحيح');
-  if (type === 'withdraw' && amount > balance) return showToast('عذراً، الرصيد غير كافٍ');
-
-  if (type === 'deposit') {
-    balance += amount;
-    transactions.unshift({ title: 'إيداع نقدي فوري', amount, type: 'in', date: new Date().toLocaleString('ar-SA') });
-    showToast(`تم إيداع ${amount} ريال بنجاح`);
-  } else {
-    balance -= amount;
-    transactions.unshift({ title: 'سحب نقدي', amount, type: 'out', date: new Date().toLocaleString('ar-SA') });
-    showToast(`تم سحب ${amount} ريال بنجاح`);
-  }
-  input.value = '';
-  updateUI();
-}
-
-function handleTransfer() {
-  const name = document.getElementById('beneficiary-name').value.trim();
-  const iban = document.getElementById('beneficiary-iban').value.trim();
-  const amount = parseFloat(document.getElementById('transfer-amount').value);
-  if (!name || !iban || !amount || amount <= 0) return showToast('يرجى تعبئة جميع بيانات المستفيد والمبلغ');
-  if (amount > balance) return showToast('الرصيد الحالي لا يكفي لإتمام التحويل');
-
-  balance -= amount;
-  transactions.unshift({ title: `حوالة صادرة: ${name}`, amount, type: 'out', date: new Date().toLocaleString('ar-SA') });
-  document.getElementById('beneficiary-name').value = '';
-  document.getElementById('beneficiary-iban').value = '';
-  document.getElementById('transfer-amount').value = '';
-  showToast(`تم تحويل ${amount} ريال إلى ${name}`);
-  updateUI();
-}
-
-function payBill(billName, amount) {
-  if (amount > balance) return showToast('الرصيد غير كافٍ لسداد الفاتورة');
-  balance -= amount;
-  transactions.unshift({ title: `سداد فاتورة: ${billName}`, amount, type: 'out', date: new Date().toLocaleString('ar-SA') });
-  showToast(`تم سداد فاتورة ${billName} بنجاح`);
-  updateUI();
-}
-
-function topUpDigital() {
-  if (balance < 100) return showToast('الرصيد الجاري غير كافٍ للشحن');
-  balance -= 100;
-  digitalBal += 100;
-  transactions.unshift({ title: 'شحن البطاقة الرقمية', amount: 100, type: 'out', date: new Date().toLocaleString('ar-SA') });
-  showToast('تم شحن البطاقة الرقمية بـ 100 ريال');
-  updateUI();
-}
-
-function togglePrivacy() {
-  isHidden = !isHidden;
-  updateUI();
-}
-
-function toggleTheme() {
-  if (document.body.getAttribute('data-theme') === 'dark') {
-    document.body.removeAttribute('data-theme');
-  } else {
-    document.body.setAttribute('data-theme', 'dark');
-  }
-}
-
-function resetAccount() {
-  balance = 1000;
-  digitalBal = 250;
-  transactions = [{ title: 'إعادة ضبط الحساب', amount: 1000, type: 'in', date: new Date().toLocaleString('ar-SA') }];
-  updateUI();
-  showToast('تمت إعادة ضبط الحساب');
-}
-
-updateUI();
+const saved = localStorage.getItem('mudahi_session');
+if (saved && JSON.parse(localStorage.getItem('mudahi_bank_db') || '{}')[saved]) loginUser(saved);
