@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مصرف آل مضحي | الخدمات المصرفية</title>
-    <link rel="stylesheet" href="style.css?v=5">
+    <title>مصرف آل مضحي | Al-Mudahi Bank</title>
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
     <div id="auth-screen" class="auth-overlay">
         <div class="auth-box">
-            <h2 id="auth-title">🏦 مصرف آل مضحي</h2>
-            <p style="color:#64748b;font-size:0.9rem;margin-bottom:16px;">تجربة مصرفية رقمية متكاملة</p>
-            <input type="text" id="reg-name" class="inp" placeholder="الاسم الكامل (كما يظهر على البطاقة)" style="display:none;">
+            <h2 id="auth-title" style="color:#221bff;margin-bottom:6px;">🏦 مصرف آل مضحي</h2>
+            <p style="color:#64748b;font-size:0.9rem;margin-bottom:16px;">الخدمات المصرفية الرقمية</p>
+            <input type="text" id="reg-name" class="inp" placeholder="الاسم الكامل (كما سيظهر على البطاقة)" style="display:none;">
             <input type="text" id="auth-user" class="inp" placeholder="اسم المستخدم أو رقم الهوية">
             <input type="password" id="auth-pass" class="inp" placeholder="كلمة المرور">
             <button type="button" class="btn" id="auth-btn" onclick="handleAuth()">تسجيل الدخول</button>
-            <p onclick="toggleAuth()" id="auth-toggle" style="color:#221bff;margin-top:16px;cursor:pointer;font-size:0.9rem;font-weight:bold;">عميل جديد؟ افتح حسابك الآن</p>
+            <p onclick="toggleAuth()" id="auth-toggle" style="color:#221bff;margin-top:14px;cursor:pointer;font-size:0.9rem;font-weight:bold;">عميل جديد؟ افتح حسابك الآن</p>
             <p id="auth-err" style="color:#dc2626;font-size:0.85rem;margin-top:8px;"></p>
         </div>
     </div>
@@ -23,54 +23,70 @@
     <div id="main-app" class="container" style="display:none;">
         <header>
             <div class="logo">🏦 مصرف آل مضحي</div>
-            <div style="display:flex;align-items:center;gap:12px;">
-                <span id="user-greeting" style="font-weight:bold;color:#0f172a;"></span>
-                <button type="button" class="logout" onclick="logout()">تسجيل خروج</button>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span id="user-greeting" style="font-weight:bold;font-size:0.9rem;"></span>
+                <button type="button" class="logout" onclick="logout()">خروج</button>
             </div>
         </header>
 
-        <div class="account-card">
-            <div style="opacity:0.85;font-size:0.9rem;">الحساب الجاري الرئيسي</div>
-            <div class="balance" id="acc-balance">0.00 SAR</div>
-            <div class="iban-box">
-                <span id="acc-iban" dir="ltr">SA00 0000 0000 0000 0000 0000</span>
-                <button type="button" class="copy-btn" onclick="copyIban()">نسخ الآيبان</button>
-            </div>
-        </div>
-
-        <div class="grid">
-            <div class="panel">
-                <h3 style="margin-bottom:12px;color:#0f172a;">💸 التحويل والعمليات</h3>
-                <input type="number" id="tx-amount" class="inp" placeholder="المبلغ (SAR)">
-                <input type="text" id="tx-note" class="inp" placeholder="اسم المستفيد أو البيان">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                    <button type="button" class="btn" style="background:#10b981;" onclick="processTx('in')">➕ إيداع</button>
-                    <button type="button" class="btn" style="background:#ef4444;" onclick="processTx('out')">↗️ تحويل / سحب</button>
+        <!-- تبويب 1: الرئيسية -->
+        <div id="tab-home" class="tab-view">
+            <div class="account-card">
+                <div style="opacity:0.85;font-size:0.85rem;">الحساب الجاري الرئيسي</div>
+                <div class="balance" id="acc-balance">0.00 SAR</div>
+                <div class="iban-box">
+                    <span id="acc-iban" dir="ltr">SA00 0000 0000 0000 0000 0000</span>
+                    <button type="button" class="copy-btn" onclick="copyIban()">نسخ</button>
                 </div>
             </div>
-
             <div class="panel">
-                <h3 style="margin-bottom:12px;color:#0f172a;">💳 إصدار بطاقة جديدة</h3>
-                <select id="card-type">
-                    <option value="mada">بطاقة مدى الكلاسيكية (mada)</option>
-                    <option value="sig">بطاقة فيزا سيجنتشر (Signature)</option>
-                    <option value="inf">بطاقة إنفينيت الملكية (Infinite)</option>
-                    <option value="fursan">بطاقة الفرسان الائتمانية (AlFursan)</option>
-                    <option value="dig">البطاقة الرقمية للتسوق (Digital)</option>
-                </select>
-                <button type="button" class="btn" onclick="issueCard()">✨ إصدار البطاقة فوراً</button>
+                <h3 style="margin-bottom:10px;">📜 أحدث العمليات</h3>
+                <div id="tx-list"></div>
             </div>
         </div>
 
-        <h3 style="margin-bottom:14px;color:#0f172a;">💳 بطاقاتي المصرفية</h3>
-        <div class="grid" id="cards-grid"></div>
+        <!-- تبويب 2: بطاقاتي وإصدار بطاقة جديدة -->
+        <div id="tab-cards" class="tab-view" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3>💳 بطاقاتي النشطة</h3>
+                <button type="button" class="btn" style="width:auto;padding:8px 16px;margin:0;" onclick="openIssueFlow()">+ إصدار بطاقة جديدة</button>
+            </div>
+            <div id="cards-list"></div>
 
-        <div class="panel">
-            <h3 style="margin-bottom:12px;color:#0f172a;">📜 آخر العمليات</h3>
-            <div id="tx-list"></div>
+            <!-- شاشة معاينة وإصدار بطاقة جديدة -->
+            <div id="issue-panel" class="panel" style="display:none;border:2px solid #221bff;">
+                <h3 style="margin-bottom:12px;color:#221bff;">✨ اختر بطاقتك وعاين مميزاتها</h3>
+                <select id="card-select" onchange="previewCard()"></select>
+                <div id="card-preview-box" style="margin-top:12px;"></div>
+                <div class="fee-badge"><span>الرسوم السنوية:</span><span id="card-fee-text">مجانية</span></div>
+                <ul class="feat-list" id="card-feats-list"></ul>
+                <label style="font-weight:bold;font-size:0.9rem;display:block;margin-top:10px;">🔐 أنشئ الرقم السري للبطاقة (4 أرقام):</label>
+                <input type="password" id="card-pin" class="inp" placeholder="أدخل 4 أرقام (مثال: 1234)" maxlength="4" dir="ltr" style="text-align:center;font-size:1.2rem;letter-spacing:6px;">
+                <button type="button" class="btn" style="background:#10b981;" onclick="confirmIssueCard()">تأكيد وإصدار البطاقة</button>
+            </div>
+        </div>
+
+        <!-- تبويب 3: التحويل والعمليات -->
+        <div id="tab-transfer" class="tab-view" style="display:none;">
+            <div class="panel">
+                <h3 style="margin-bottom:12px;">💸 التحويل والإيداع</h3>
+                <input type="number" id="tx-amount" class="inp" placeholder="المبلغ بالريال السعودي (SAR)">
+                <input type="text" id="tx-note" class="inp" placeholder="اسم المستفيد أو رقم الآيبان">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <button type="button" class="btn" style="background:#10b981;" onclick="processTx('in')">➕ إيداع لحسابي</button>
+                    <button type="button" class="btn" style="background:#ef4444;" onclick="processTx('out')">↗️ تنفيذ حوالة</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <script src="script.js?v=5"></script>
+    <!-- شريط التنقل السفلي -->
+    <nav id="bottom-nav" class="bottom-nav" style="display:none;">
+        <button type="button" class="nav-item active" onclick="switchTab('home',this)"><span class="nav-icon">🏠</span><span>الرئيسية</span></button>
+        <button type="button" class="nav-item" onclick="switchTab('cards',this)"><span class="nav-icon">💳</span><span>البطاقات</span></button>
+        <button type="button" class="nav-item" onclick="switchTab('transfer',this)"><span class="nav-icon">💸</span><span>التحويل</span></button>
+    </nav>
+
+    <script src="script.js?v=8"></script>
 </body>
 </html>
